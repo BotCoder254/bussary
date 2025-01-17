@@ -1,0 +1,195 @@
+<!-- Welcome Section -->
+<div class="mb-8">
+    <h1 class="text-2xl font-semibold text-gray-900">Welcome back, <%= user.firstName %>!</h1>
+    <p class="mt-1 text-sm text-gray-500">
+        <% if (user.role === 'admin') { %>
+            Here's an overview of all bursary applications
+        <% } else { %>
+            Here's an overview of your bursary applications
+        <% } %>
+    </p>
+</div>
+
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-<%= user.role === 'admin' ? '4' : '3' %> gap-6 mb-8">
+    <!-- Total Applications -->
+    <div class="bg-white rounded-xl shadow-soft p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-medium text-gray-500">Total Applications</h3>
+            <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-primary-50">
+                <i class="fas fa-file-alt text-primary-600"></i>
+            </span>
+        </div>
+        <div class="flex items-baseline">
+            <p class="text-2xl font-semibold text-gray-900"><%= stats.totalApplications %></p>
+        </div>
+        <p class="mt-1 text-sm text-gray-500">
+            <a href="/applications" class="text-primary-600 hover:text-primary-700">View all applications</a>
+        </p>
+    </div>
+
+    <!-- Pending Applications -->
+    <div class="bg-white rounded-xl shadow-soft p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-medium text-gray-500">Pending Review</h3>
+            <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-warning-50">
+                <i class="fas fa-clock text-warning-600"></i>
+            </span>
+        </div>
+        <div class="flex items-baseline">
+            <p class="text-2xl font-semibold text-gray-900"><%= stats.pendingApplications %></p>
+        </div>
+        <p class="mt-1 text-sm text-gray-500">
+            <a href="/applications?status=pending" class="text-primary-600 hover:text-primary-700">View pending</a>
+        </p>
+    </div>
+
+    <!-- Approved Applications -->
+    <div class="bg-white rounded-xl shadow-soft p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-medium text-gray-500">Approved</h3>
+            <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-success-50">
+                <i class="fas fa-check text-success-600"></i>
+            </span>
+        </div>
+        <div class="flex items-baseline">
+            <p class="text-2xl font-semibold text-gray-900"><%= stats.approvedApplications %></p>
+        </div>
+        <p class="mt-1 text-sm text-gray-500">
+            <a href="/applications?status=approved" class="text-primary-600 hover:text-primary-700">View approved</a>
+        </p>
+    </div>
+
+    <% if (user.role === 'admin') { %>
+        <!-- Total Applicants -->
+        <div class="bg-white rounded-xl shadow-soft p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-medium text-gray-500">Total Applicants</h3>
+                <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-secondary-50">
+                    <i class="fas fa-users text-secondary-600"></i>
+                </span>
+            </div>
+            <div class="flex items-baseline">
+                <p class="text-2xl font-semibold text-gray-900"><%= stats.totalApplicants %></p>
+            </div>
+            <p class="mt-1 text-sm text-gray-500">
+                <a href="/admin/applicants" class="text-primary-600 hover:text-primary-700">View all applicants</a>
+            </p>
+        </div>
+    <% } %>
+</div>
+
+<!-- Recent Applications -->
+<div class="bg-white rounded-xl shadow-soft p-6 mb-6">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-lg font-semibold text-gray-900">Recent Applications</h2>
+        <a href="/applications" class="text-sm font-medium text-primary-600 hover:text-primary-700">View all</a>
+    </div>
+    
+    <% if (stats.recentApplications.length === 0) { %>
+        <div class="text-center py-12">
+            <i class="fas fa-inbox text-gray-400 text-5xl mb-4"></i>
+            <h3 class="text-lg font-medium text-gray-900">No applications yet</h3>
+            <% if (user.role === 'applicant') { %>
+                <p class="mt-2 text-sm text-gray-500">Start by creating your first bursary application</p>
+                <div class="mt-6">
+                    <a href="/applications/new" class="btn btn-primary">
+                        <i class="fas fa-plus mr-2"></i>
+                        Create Application
+                    </a>
+                </div>
+            <% } else { %>
+                <p class="mt-2 text-sm text-gray-500">No applications have been submitted yet</p>
+            <% } %>
+        </div>
+    <% } else { %>
+        <div class="space-y-6">
+            <% stats.recentApplications.forEach(application => { %>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <% if (application.status === 'draft') { %>
+                                <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-gray-100">
+                                    <i class="fas fa-file-alt text-gray-600"></i>
+                                </span>
+                            <% } else if (application.status === 'submitted') { %>
+                                <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-warning-50">
+                                    <i class="fas fa-clock text-warning-600"></i>
+                                </span>
+                            <% } else if (application.status === 'approved') { %>
+                                <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-success-50">
+                                    <i class="fas fa-check text-success-600"></i>
+                                </span>
+                            <% } else { %>
+                                <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-error-50">
+                                    <i class="fas fa-times text-error-600"></i>
+                                </span>
+                            <% } %>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-sm font-medium text-gray-900">
+                                <%= application.institution %> - <%= application.course %>
+                                <% if (user.role === 'admin' && application.user) { %>
+                                    <span class="text-gray-500">by <%= application.user.firstName %> <%= application.user.lastName %></span>
+                                <% } %>
+                            </h3>
+                            <p class="text-sm text-gray-500">Submitted on <%= new Date(application.createdAt).toLocaleDateString() %></p>
+                        </div>
+                    </div>
+                    <div>
+                        <% if (application.status === 'draft') { %>
+                            <span class="badge badge-secondary">Draft</span>
+                        <% } else if (application.status === 'submitted') { %>
+                            <span class="badge badge-warning">Pending Review</span>
+                        <% } else if (application.status === 'approved') { %>
+                            <span class="badge badge-success">Approved</span>
+                        <% } else { %>
+                            <span class="badge badge-error">Rejected</span>
+                        <% } %>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+    <% } %>
+</div>
+
+<!-- Quick Links -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Important Documents -->
+    <div class="bg-white rounded-xl shadow-soft p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Important Documents</h2>
+        <div class="space-y-4">
+            <a href="#" class="flex items-center text-gray-600 hover:text-primary-600">
+                <i class="fas fa-file-pdf text-red-500 w-5 h-5 mr-3"></i>
+                <span class="text-sm">Application Guidelines</span>
+            </a>
+            <a href="#" class="flex items-center text-gray-600 hover:text-primary-600">
+                <i class="fas fa-file-alt text-gray-400 w-5 h-5 mr-3"></i>
+                <span class="text-sm">Terms & Conditions</span>
+            </a>
+            <a href="#" class="flex items-center text-gray-600 hover:text-primary-600">
+                <i class="fas fa-file-contract text-blue-500 w-5 h-5 mr-3"></i>
+                <span class="text-sm">Eligibility Criteria</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Need Help -->
+    <div class="bg-white rounded-xl shadow-soft p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Need Help?</h2>
+        <div class="space-y-4">
+            <a href="#" class="flex items-center text-gray-600 hover:text-primary-600">
+                <i class="fas fa-question-circle text-primary-500 w-5 h-5 mr-3"></i>
+                <span class="text-sm">How to Apply</span>
+            </a>
+            <a href="#" class="flex items-center text-gray-600 hover:text-primary-600">
+                <i class="fas fa-book text-primary-500 w-5 h-5 mr-3"></i>
+                <span class="text-sm">FAQ</span>
+            </a>
+            <a href="#" class="flex items-center text-gray-600 hover:text-primary-600">
+                <i class="fas fa-headset text-primary-500 w-5 h-5 mr-3"></i>
+                <span class="text-sm">Contact Support</span>
+            </a>
+        </div>
+    </div>
+</div> 

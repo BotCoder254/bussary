@@ -1,0 +1,173 @@
+<!-- Page Header -->
+<div class="mb-8">
+    <h1 class="text-2xl font-semibold text-gray-900">Application Reports</h1>
+    <p class="mt-1 text-sm text-gray-500">Generate detailed reports on bursary applications</p>
+</div>
+
+<!-- Filters -->
+<div class="bg-white rounded-xl shadow-soft p-6 mb-8">
+    <form action="/admin/reports/applications" method="GET" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Date Range -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                <input type="date" name="startDate" value="<%= filters.startDate %>" class="w-full rounded-lg border-gray-300 focus:border-primary-500 focus:ring-primary-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                <input type="date" name="endDate" value="<%= filters.endDate %>" class="w-full rounded-lg border-gray-300 focus:border-primary-500 focus:ring-primary-500">
+            </div>
+
+            <!-- Status Filter -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <select name="status" class="w-full rounded-lg border-gray-300 focus:border-primary-500 focus:ring-primary-500">
+                    <option value="">All Statuses</option>
+                    <option value="draft" <%= filters.status === 'draft' ? 'selected' : '' %>>Draft</option>
+                    <option value="submitted" <%= filters.status === 'submitted' ? 'selected' : '' %>>Submitted</option>
+                    <option value="approved" <%= filters.status === 'approved' ? 'selected' : '' %>>Approved</option>
+                    <option value="rejected" <%= filters.status === 'rejected' ? 'selected' : '' %>>Rejected</option>
+                </select>
+            </div>
+
+            <!-- Institution Filter -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Institution</label>
+                <select name="institution" class="w-full rounded-lg border-gray-300 focus:border-primary-500 focus:ring-primary-500">
+                    <option value="">All Institutions</option>
+                    <% institutions.forEach(inst => { %>
+                        <option value="<%= inst %>" <%= filters.institution === inst ? 'selected' : '' %>><%= inst %></option>
+                    <% }); %>
+                </select>
+            </div>
+        </div>
+
+        <!-- Filter Actions -->
+        <div class="flex items-center justify-between pt-4">
+            <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                <i class="fas fa-filter mr-2"></i>
+                Apply Filters
+            </button>
+            <a href="/admin/reports/applications" class="text-sm text-gray-500 hover:text-gray-700">Clear Filters</a>
+        </div>
+    </form>
+</div>
+
+<!-- Applications Table -->
+<div class="bg-white rounded-xl shadow-soft overflow-hidden">
+    <div class="p-6 border-b border-gray-200">
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-gray-900">Applications</h2>
+            <button onclick="exportToCSV()" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-secondary-600 hover:bg-secondary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-secondary-500">
+                <i class="fas fa-download mr-2"></i>
+                Export CSV
+            </button>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applicant</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Institution</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted Date</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                <% if (applications.length === 0) { %>
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center">
+                            <i class="fas fa-inbox text-gray-400 text-4xl mb-4"></i>
+                            <p class="text-gray-500">No applications found matching the filters</p>
+                        </td>
+                    </tr>
+                <% } else { %>
+                    <% applications.forEach(application => { %>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <% if (application.user.profilePicture) { %>
+                                            <img class="h-10 w-10 rounded-full" src="<%= application.user.profilePicture %>" alt="">
+                                        <% } else { %>
+                                            <div class="h-10 w-10 rounded-full bg-primary-100 flex items-center justify-center">
+                                                <span class="text-primary-600 font-medium">
+                                                    <%= application.user.firstName[0] + application.user.lastName[0] %>
+                                                </span>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">
+                                            <%= application.user.firstName + ' ' + application.user.lastName %>
+                                        </div>
+                                        <div class="text-sm text-gray-500">
+                                            <%= application.user.email %>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                <%= application.institution %>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                <%= application.course %>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <% if (application.status === 'draft') { %>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">Draft</span>
+                                <% } else if (application.status === 'submitted') { %>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Pending Review</span>
+                                <% } else if (application.status === 'approved') { %>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Approved</span>
+                                <% } else { %>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Rejected</span>
+                                <% } %>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                <%= new Date(application.createdAt).toLocaleDateString() %>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                <a href="/admin/applications/<%= application._id %>" class="text-primary-600 hover:text-primary-900">View Details</a>
+                            </td>
+                        </tr>
+                    <% }); %>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function exportToCSV() {
+        // Get table data
+        const table = document.querySelector('table');
+        const rows = Array.from(table.querySelectorAll('tr'));
+        
+        // Convert to CSV
+        const csv = rows.map(row => {
+            const cells = Array.from(row.querySelectorAll('th, td'));
+            return cells.map(cell => {
+                // Get text content and remove any commas
+                let text = cell.textContent.trim().replace(/,/g, '');
+                // Wrap in quotes if contains spaces
+                return text.includes(' ') ? `"${text}"` : text;
+            }).join(',');
+        }).join('\n');
+
+        // Create download link
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.setAttribute('hidden', '');
+        a.setAttribute('href', url);
+        a.setAttribute('download', 'applications_report.csv');
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+</script> 

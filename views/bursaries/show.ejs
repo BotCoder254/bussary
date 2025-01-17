@@ -1,0 +1,152 @@
+<%- include('../partials/header') %>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Back Button -->
+    <div class="mb-8">
+        <a href="/bursaries" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-700">
+            <svg class="mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M7.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l2.293 2.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+            </svg>
+            Back to Bursaries
+        </a>
+    </div>
+
+    <div class="bg-white shadow-sm rounded-lg overflow-hidden">
+        <!-- Header -->
+        <div class="px-6 py-5 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                <h1 class="text-2xl font-semibold text-gray-900"><%= bursary.title %></h1>
+                <% if (bursary.isExpired) { %>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                        Expired
+                    </span>
+                <% } else if (bursary.status === 'open') { %>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                        Open • <%= bursary.remainingDays %> days left
+                    </span>
+                <% } else { %>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800">
+                        Closed
+                    </span>
+                <% } %>
+            </div>
+            <p class="mt-2 text-sm text-gray-600"><%= bursary.institution %></p>
+        </div>
+
+        <div class="px-6 py-5">
+            <!-- Description -->
+            <div class="prose max-w-none">
+                <h3 class="text-lg font-medium text-gray-900">Description</h3>
+                <div class="mt-2 text-gray-600">
+                    <%= bursary.description %>
+                </div>
+            </div>
+
+            <!-- Eligibility Criteria -->
+            <div class="mt-8">
+                <h3 class="text-lg font-medium text-gray-900">Eligibility Criteria</h3>
+                <div class="mt-2">
+                    <ul class="list-disc pl-5 space-y-2 text-gray-600">
+                        <% bursary.eligibilityCriteria.forEach(function(criteria) { %>
+                            <li><%= criteria %></li>
+                        <% }); %>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Required Documents -->
+            <div class="mt-8">
+                <h3 class="text-lg font-medium text-gray-900">Required Documents</h3>
+                <div class="mt-2">
+                    <ul class="list-disc pl-5 space-y-2 text-gray-600">
+                        <% bursary.requiredDocuments.forEach(function(document) { %>
+                            <li><%= document %></li>
+                        <% }); %>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Key Details -->
+            <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <div>
+                    <h3 class="text-lg font-medium text-gray-900">Bursary Details</h3>
+                    <dl class="mt-2 space-y-4">
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Amount per Applicant</dt>
+                            <dd class="mt-1 text-lg font-semibold text-primary-600">KES <%= bursary.amount.toLocaleString() %></dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Target Group</dt>
+                            <dd class="mt-1 text-sm text-gray-900 capitalize"><%= bursary.targetGroup %></dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Academic Year</dt>
+                            <dd class="mt-1 text-sm text-gray-900"><%= bursary.academicYear %></dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Application Deadline</dt>
+                            <dd class="mt-1 text-sm text-gray-900"><%= new Date(bursary.applicationDeadline).toLocaleDateString() %></dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-medium text-gray-900">Funds Utilization</h3>
+                    <div class="mt-2">
+                        <div class="flex items-center justify-between text-sm mb-1">
+                            <span class="font-medium text-gray-500">Total Funds</span>
+                            <span class="font-medium text-primary-600">KES <%= bursary.totalFunds.toLocaleString() %></span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm mb-1">
+                            <span class="font-medium text-gray-500">Allocated</span>
+                            <span class="font-medium text-primary-600">KES <%= bursary.allocatedFunds.toLocaleString() %></span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm mb-2">
+                            <span class="font-medium text-gray-500">Remaining</span>
+                            <span class="font-medium text-primary-600">KES <%= (bursary.totalFunds - bursary.allocatedFunds).toLocaleString() %></span>
+                        </div>
+                        <div class="relative pt-1">
+                            <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-primary-200">
+                                <div style="width:<%= bursary.fundsUtilization %>%" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-primary-500"></div>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-500 text-center"><%= bursary.fundsUtilization %>% of funds allocated</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Application Section -->
+            <div class="mt-8 border-t border-gray-200 pt-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900">Application Status</h3>
+                        <p class="mt-1 text-sm text-gray-500"><%= bursary.applicationCount %> applications received</p>
+                    </div>
+                    <% if (user) { %>
+                        <% if (bursary.canAcceptApplications) { %>
+                            <% if (hasApplied) { %>
+                                <span class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-gray-600">
+                                    Already Applied
+                                </span>
+                            <% } else { %>
+                                <a href="/applications/new?bursary=<%= bursary._id %>" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                                    Apply Now
+                                </a>
+                            <% } %>
+                        <% } else { %>
+                            <span class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-gray-600">
+                                Applications Closed
+                            </span>
+                        <% } %>
+                    <% } else { %>
+                        <a href="/auth/login" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                            Login to Apply
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %> 

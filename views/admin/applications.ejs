@@ -1,0 +1,216 @@
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white shadow-soft rounded-lg p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Applications</h1>
+                <p class="mt-1 text-sm text-gray-500">Manage and review bursary applications</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="bg-white shadow-soft rounded-lg p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+            <!-- Status Filter -->
+            <div class="flex items-center space-x-4">
+                <label for="status" class="text-sm font-medium text-gray-700">Status:</label>
+                <select id="status" name="status" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm rounded-md" onchange="updateFilters()">
+                    <option value="all" <%= status === 'all' ? 'selected' : '' %>>All</option>
+                    <option value="draft" <%= status === 'draft' ? 'selected' : '' %>>Draft</option>
+                    <option value="submitted" <%= status === 'submitted' ? 'selected' : '' %>>Pending Review</option>
+                    <option value="approved" <%= status === 'approved' ? 'selected' : '' %>>Approved</option>
+                    <option value="rejected" <%= status === 'rejected' ? 'selected' : '' %>>Rejected</option>
+                </select>
+            </div>
+
+            <!-- Search -->
+            <div class="mt-4 sm:mt-0">
+                <div class="relative rounded-md shadow-sm">
+                    <input type="text" id="search" name="search" value="<%= search %>" class="focus:ring-primary-500 focus:border-primary-500 block w-full pr-10 sm:text-sm border-gray-300 rounded-md" placeholder="Search applications..." onkeyup="debounceSearch()">
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                        <i class="fas fa-search text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Applications Table -->
+    <div class="bg-white shadow-soft rounded-lg">
+        <div class="flex flex-col">
+            <div class="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+                <div class="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
+                    <div class="overflow-hidden">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Applicant
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Institution & Course
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Status
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Submitted
+                                    </th>
+                                    <th scope="col" class="relative px-6 py-3">
+                                        <span class="sr-only">Actions</span>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <% if (applications.length === 0) { %>
+                                    <tr>
+                                        <td colspan="5" class="px-6 py-12 text-center">
+                                            <i class="fas fa-inbox text-gray-400 text-5xl mb-4"></i>
+                                            <h3 class="text-lg font-medium text-gray-900">No applications found</h3>
+                                            <p class="mt-1 text-sm text-gray-500">
+                                                <%= search ? 'Try adjusting your search or filter to find what you\'re looking for.' : 'Applications will appear here once submitted.' %>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                <% } else { %>
+                                    <% applications.forEach(application => { %>
+                                        <tr>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0 h-10 w-10">
+                                                        <% if (application.user.profilePicture) { %>
+                                                            <img class="h-10 w-10 rounded-full" src="<%= application.user.profilePicture %>" alt="">
+                                                        <% } else { %>
+                                                            <div class="h-10 w-10 rounded-full bg-primary-100 flex items-center justify-center">
+                                                                <span class="text-primary-600 font-medium">
+                                                                    <%= application.user.firstName[0] + application.user.lastName[0] %>
+                                                                </span>
+                                                            </div>
+                                                        <% } %>
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900">
+                                                            <%= application.user.firstName + ' ' + application.user.lastName %>
+                                                        </div>
+                                                        <div class="text-sm text-gray-500">
+                                                            <%= application.user.email %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-900"><%= application.institution %></div>
+                                                <div class="text-sm text-gray-500"><%= application.course %></div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <% if (application.status === 'draft') { %>
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                                                        Draft
+                                                    </span>
+                                                <% } else if (application.status === 'submitted') { %>
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                                        Pending Review
+                                                    </span>
+                                                <% } else if (application.status === 'approved') { %>
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                        Approved
+                                                    </span>
+                                                <% } else { %>
+                                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                                                        Rejected
+                                                    </span>
+                                                <% } %>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                <%= new Date(application.createdAt).toLocaleDateString() %>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                <a href="/admin/applications/<%= application._id %>" class="text-primary-600 hover:text-primary-900">View</a>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <% if (pages > 1) { %>
+        <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6 rounded-lg shadow-soft">
+            <div class="flex-1 flex justify-between sm:hidden">
+                <% if (current > 1) { %>
+                    <a href="?page=<%= current - 1 %>&status=<%= status %>&search=<%= search %>" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        Previous
+                    </a>
+                <% } %>
+                <% if (current < pages) { %>
+                    <a href="?page=<%= current + 1 %>&status=<%= status %>&search=<%= search %>" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        Next
+                    </a>
+                <% } %>
+            </div>
+            <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                <div>
+                    <p class="text-sm text-gray-700">
+                        Showing
+                        <span class="font-medium"><%= ((current - 1) * 10) + 1 %></span>
+                        to
+                        <span class="font-medium"><%= Math.min(current * 10, total) %></span>
+                        of
+                        <span class="font-medium"><%= total %></span>
+                        results
+                    </p>
+                </div>
+                <div>
+                    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                        <% if (current > 1) { %>
+                            <a href="?page=<%= current - 1 %>&status=<%= status %>&search=<%= search %>" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only">Previous</span>
+                                <i class="fas fa-chevron-left h-5 w-5"></i>
+                            </a>
+                        <% } %>
+
+                        <% for(let i = 1; i <= pages; i++) { %>
+                            <% if (i === current) { %>
+                                <span class="relative inline-flex items-center px-4 py-2 border border-primary-500 bg-primary-50 text-sm font-medium text-primary-600">
+                                    <%= i %>
+                                </span>
+                            <% } else { %>
+                                <a href="?page=<%= i %>&status=<%= status %>&search=<%= search %>" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                    <%= i %>
+                                </a>
+                            <% } %>
+                        <% } %>
+
+                        <% if (current < pages) { %>
+                            <a href="?page=<%= current + 1 %>&status=<%= status %>&search=<%= search %>" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only">Next</span>
+                                <i class="fas fa-chevron-right h-5 w-5"></i>
+                            </a>
+                        <% } %>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<script>
+    let searchTimeout;
+
+    function debounceSearch() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(updateFilters, 500);
+    }
+
+    function updateFilters() {
+        const status = document.getElementById('status').value;
+        const search = document.getElementById('search').value;
+        window.location.href = `/admin/applications?status=${status}&search=${encodeURIComponent(search)}`;
+    }
+</script> 

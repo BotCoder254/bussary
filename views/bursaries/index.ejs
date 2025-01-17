@@ -1,0 +1,116 @@
+<%- include('../partials/header') %>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="sm:flex sm:items-center">
+        <div class="sm:flex-auto">
+            <h1 class="text-2xl font-semibold text-gray-900">Available Bursaries</h1>
+            <p class="mt-2 text-sm text-gray-700">Browse and apply for available bursary opportunities.</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="mt-8 bg-white shadow-sm rounded-lg p-6">
+        <form action="/bursaries" method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label for="institution" class="block text-sm font-medium text-gray-700">Institution</label>
+                <input type="text" name="institution" id="institution" value="<%= filters?.institution || '' %>" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
+            </div>
+            <div>
+                <label for="targetGroup" class="block text-sm font-medium text-gray-700">Target Group</label>
+                <select name="targetGroup" id="targetGroup" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
+                    <option value="">All Groups</option>
+                    <option value="undergraduate" <%= filters?.targetGroup === 'undergraduate' ? 'selected' : '' %>>Undergraduate</option>
+                    <option value="postgraduate" <%= filters?.targetGroup === 'postgraduate' ? 'selected' : '' %>>Postgraduate</option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="w-full bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
+                    Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bursaries Grid -->
+    <div class="mt-8">
+        <% if (bursaries.length === 0) { %>
+            <div class="text-center py-12">
+                <h3 class="mt-2 text-sm font-medium text-gray-900">No bursaries found</h3>
+                <p class="mt-1 text-sm text-gray-500">Try adjusting your search filters.</p>
+            </div>
+        <% } else { %>
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <% bursaries.forEach(function(bursary) { %>
+                    <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-medium text-gray-900 truncate"><%= bursary.title %></h3>
+                                <% if (bursary.isExpired) { %>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                        Expired
+                                    </span>
+                                <% } else if (bursary.status === 'open') { %>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        Open
+                                    </span>
+                                <% } else { %>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                        Closed
+                                    </span>
+                                <% } %>
+                            </div>
+                            <div class="mt-2">
+                                <p class="text-sm text-gray-600 truncate"><%= bursary.institution %></p>
+                                <p class="mt-1 text-sm text-gray-500">Target: <%= bursary.targetGroup %></p>
+                            </div>
+                            <div class="mt-4">
+                                <div class="flex items-center text-sm text-gray-500">
+                                    <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
+                                    </svg>
+                                    <% if (bursary.isExpired) { %>
+                                        <span>Deadline passed</span>
+                                    <% } else { %>
+                                        <span><%= bursary.remainingDays %> days left</span>
+                                    <% } %>
+                                </div>
+                                <div class="mt-2 flex items-center text-sm text-gray-500">
+                                    <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2H4zm3 1h2v2H7V5zm2 3H7v2h2V8zm2-3h2v2h-2V5zm2 3h-2v2h2V8z" clip-rule="evenodd" />
+                                    </svg>
+                                    <%= bursary.applicationCount %> applications
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="relative pt-1">
+                                    <div class="flex mb-2 items-center justify-between">
+                                        <div>
+                                            <span class="text-xs font-semibold inline-block text-primary-600">
+                                                Funds Utilization
+                                            </span>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-xs font-semibold inline-block text-primary-600">
+                                                <%= bursary.fundsUtilization %>%
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-primary-200">
+                                        <div style="width:<%= bursary.fundsUtilization %>%" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-primary-500"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-6">
+                                <a href="/bursaries/<%= bursary._id %>" class="w-full flex justify-center items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('../partials/footer') %> 

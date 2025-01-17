@@ -1,0 +1,115 @@
+<%- include('../../partials/header') %>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="sm:flex sm:items-center">
+        <div class="sm:flex-auto">
+            <h1 class="text-2xl font-semibold text-gray-900">Applications</h1>
+            <p class="mt-2 text-sm text-gray-700">
+                Review and manage bursary applications.
+            </p>
+        </div>
+        <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
+            <div class="flex items-center space-x-4">
+                <select id="statusFilter" onchange="filterApplications()" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm rounded-md">
+                    <option value="">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="under_review">Under Review</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+                <input type="text" id="searchInput" onkeyup="filterApplications()" placeholder="Search applications..." 
+                    class="shadow-sm focus:ring-primary-500 focus:border-primary-500 block w-full sm:text-sm border-gray-300 rounded-md">
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-8 flex flex-col">
+        <div class="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+            <div class="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                    <% if (applications.length === 0) { %>
+                        <div class="text-center py-12 bg-white">
+                            <i class="fas fa-inbox text-gray-400 text-4xl mb-4"></i>
+                            <h3 class="mt-2 text-sm font-medium text-gray-900">No applications</h3>
+                            <p class="mt-1 text-sm text-gray-500">No applications have been submitted yet.</p>
+                        </div>
+                    <% } else { %>
+                        <table class="min-w-full divide-y divide-gray-300">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Applicant</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Bursary</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Submitted</th>
+                                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
+                                    <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                                        <span class="sr-only">Actions</span>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200 bg-white">
+                                <% applications.forEach(function(application) { %>
+                                    <tr class="application-row" data-status="<%= application.status %>">
+                                        <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-6">
+                                            <div class="font-medium text-gray-900"><%= application.user.firstName %> <%= application.user.lastName %></div>
+                                            <div class="text-gray-500"><%= application.user.email %></div>
+                                        </td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                            <%= application.bursary.title %>
+                                        </td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                            <%= new Date(application.createdAt).toLocaleDateString() %>
+                                        </td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm">
+                                            <% if (application.status === 'pending') { %>
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                    Pending
+                                                </span>
+                                            <% } else if (application.status === 'under_review') { %>
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                                    Under Review
+                                                </span>
+                                            <% } else if (application.status === 'approved') { %>
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                    Approved
+                                                </span>
+                                            <% } else { %>
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                                    Rejected
+                                                </span>
+                                            <% } %>
+                                        </td>
+                                        <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                                            <div class="flex justify-end space-x-3">
+                                                <a href="/admin/applications/<%= application._id %>" class="text-primary-600 hover:text-primary-900">
+                                                    Review
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterApplications() {
+        const statusFilter = document.getElementById('statusFilter').value.toLowerCase();
+        const searchFilter = document.getElementById('searchInput').value.toLowerCase();
+        const rows = document.getElementsByClassName('application-row');
+
+        for (let row of rows) {
+            const status = row.getAttribute('data-status');
+            const text = row.textContent.toLowerCase();
+            const matchesStatus = !statusFilter || status === statusFilter;
+            const matchesSearch = !searchFilter || text.includes(searchFilter);
+            row.style.display = matchesStatus && matchesSearch ? '' : 'none';
+        }
+    }
+</script>
+
+<%- include('../../partials/footer') %> 

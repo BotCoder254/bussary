@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Status Update</title>
+    <style>
+        /* Include Tailwind CSS utility classes */
+        @import url('https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css');
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="max-w-2xl mx-auto p-8">
+        <div class="bg-white p-6 rounded-lg shadow-lg">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">Application Status Update</h1>
+                <p class="text-gray-600">Your bursary application has been updated</p>
+            </div>
+
+            <div class="mb-8">
+                <p class="text-gray-800 mb-4">Dear <%= user.firstName %>,</p>
+                <p class="text-gray-800 mb-4">
+                    Your application for the "<%= application.bursary.title %>" bursary has been <%= application.status %>.
+                </p>
+
+                <% if (application.status === 'approved') { %>
+                    <div class="bg-green-50 border-l-4 border-green-400 p-4 mb-4">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-green-400"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-green-700">
+                                    Congratulations! Your application has been approved. We will contact you shortly with further instructions.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                <% } else if (application.status === 'rejected') { %>
+                    <div class="bg-red-50 border-l-4 border-red-400 p-4 mb-4">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-exclamation-circle text-red-400"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-red-700">
+                                    We regret to inform you that your application has been rejected.
+                                    <% if (application.rejectionReason) { %>
+                                        <br>
+                                        Reason: <%= application.rejectionReason %>
+                                    <% } %>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                <% } else if (application.status === 'under_review') { %>
+                    <div class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-4">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-clock text-blue-400"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-blue-700">
+                                    Your application is currently under review. We will notify you once a decision has been made.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+
+            <div class="text-center mb-8">
+                <a href="<%= applicationUrl %>" class="inline-block px-6 py-3 bg-primary-600 text-white font-semibold rounded-md hover:bg-primary-700">
+                    View Application Details
+                </a>
+            </div>
+
+            <div class="border-t border-gray-200 pt-6">
+                <p class="text-gray-600 mb-4">Application Details:</p>
+                <table class="min-w-full">
+                    <tbody class="divide-y divide-gray-200">
+                        <tr>
+                            <td class="py-2 text-sm text-gray-500">Bursary</td>
+                            <td class="py-2 text-sm text-gray-900"><%= application.bursary.title %></td>
+                        </tr>
+                        <tr>
+                            <td class="py-2 text-sm text-gray-500">Amount</td>
+                            <td class="py-2 text-sm text-gray-900">KES <%= application.bursary.amount.toLocaleString() %></td>
+                        </tr>
+                        <tr>
+                            <td class="py-2 text-sm text-gray-500">Status</td>
+                            <td class="py-2">
+                                <% if (application.status === 'approved') { %>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        Approved
+                                    </span>
+                                <% } else if (application.status === 'rejected') { %>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                        Rejected
+                                    </span>
+                                <% } else if (application.status === 'under_review') { %>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                        Under Review
+                                    </span>
+                                <% } else { %>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                        Pending
+                                    </span>
+                                <% } %>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center text-sm text-gray-500">
+            <p>If you have any questions, please don't hesitate to contact our support team.</p>
+            <p class="mt-4">&copy; <%= new Date().getFullYear() %> Bursary Management System. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html> 
